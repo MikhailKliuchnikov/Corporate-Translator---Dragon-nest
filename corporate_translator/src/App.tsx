@@ -1,39 +1,51 @@
-import { useState } from 'react';
-import BusinessPlan from './components/BuisnessPlan'
-import ProjectIdea from './components/ProjectDescription'
-import SomethingElse from './components/SomethingElse'
+import { NavLink, Route, Routes } from 'react-router-dom'
+import BusinessPlan from './components/Pages/BuisnessPlan'
+import ProjectIdea from './components/Pages/ProjectDescription'
+import TranslatorExample from './components/Pages/TranslatorExample'
+import './App.css'
 
 function App() {
-  const [currentView, setCurrentView] = useState('plan');
 
-  const renderMainContent = () => {
-    switch(currentView) {
-      case 'plan': return <BusinessPlan />;
-      case 'idea': return <ProjectIdea />;
-      case 'somethingElse': return <SomethingElse />;
-      default: return <BusinessPlan />;
-    }
-  };
 
   return (
     <div className="app-container">
       <header>
         <nav>
-          <button onClick={() => setCurrentView('plan')}>Affärsplan</button>
-          <button onClick={() => setCurrentView('idea')}>Projektidé</button>
-          <button onClick={() => setCurrentView('somethingElse')}>Something else</button>
+          <NavLink
+            to="/buisness-plan"
+            className={({ isActive }) => (isActive ? 'nav-button active' : 'nav-button')}
+            end
+          >
+            Affärsplan
+          </NavLink>
+          <NavLink
+            to="/idea"
+            className={({ isActive }) => (isActive ? 'nav-button active' : 'nav-button')}
+          >
+            Projektidé
+          </NavLink>
+          <NavLink
+            to="/translator-example"
+            className={({ isActive }) => (isActive ? 'nav-button active' : 'nav-button')}
+          >
+            Translator Example
+          </NavLink>
         </nav>
       </header>
 
       <main>
-        {renderMainContent()}
+        <Routes>
+          <Route path="/buisness-plan" element={<BusinessPlan />} />
+          <Route path="/idea" element={<ProjectIdea />} />
+          <Route path="/translator-example" element={<TranslatorExample />} />
+        </Routes>
       </main>
 
       <footer>
         <p>© 2026 Corporate Translator</p>
       </footer>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
