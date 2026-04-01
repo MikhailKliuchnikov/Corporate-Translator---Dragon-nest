@@ -28,7 +28,7 @@ export default function ProjectDescription() {
       <div>
         <h3>The Core Mission</h3>
         <p>
-          "Our mission is to increase transparency in corporate life and allow everyone to be on the same page in any discussion or conversation." [cite: 275]
+          "Our mission is to increase transparency in corporate life and allow everyone to be on the same page in any discussion or conversation."
         </p>
       </div>
 
@@ -36,18 +36,18 @@ export default function ProjectDescription() {
         <div>
           <h3>The Problem</h3>
           <ul>
-            <li>Corporate language is vague and hides meaning[cite: 154, 155].</li>
-            <li>It wastes time and creates misunderstandings[cite: 156, 157].</li>
-            <li>People don't understand what their own company is saying[cite: 158].</li>
+            <li>Corporate language is vague and hides meaning.</li>
+            <li>It wastes time and creates misunderstandings.</li>
+            <li>People don't understand what their own company is saying.</li>
           </ul>
         </div>
         <div>
           <h3>The Solution</h3>
           <p>
-            A tool that translates complicated gray areas and hypocritical statements into absolute transparency[cite: 372, 375].
+            A tool that translates complicated gray areas and hypocritical statements into absolute transparency.
           </p>
           <p>
-            "Clear language creates clear thinking" [cite: 250]
+            "Clear language creates clear thinking."
           </p>
         </div>
       </div>
