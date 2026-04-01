@@ -11,8 +11,8 @@ export default function TranslatorExample() {
   const handleTranslate = async () => {
   setLoading(true);
   
-  const API_KEY = import.meta.env.GEMINI_KEY;
-  const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+  const API_KEY = import.meta.env.VITE_GEMINI_KEY;
+  const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`;
 
   try {
     const response = await fetch(API_URL, {
@@ -35,16 +35,36 @@ export default function TranslatorExample() {
   }
 };
   
-  return (<>
-    <h1>Translator Example</h1>
-    <h2>This prototype uses Gemini AI för att avkoda Corporate Language och vise versa</h2>
-    <label htmlFor="input">Input </label>
-    <input type="text" id="input" name="input" value={input} onChange={(e) => setInput(e.target.value) } placeholder="Enter text to translate" />
-    <button onClick={handleTranslate} disabled={loading}>{loading ? 'Translating...' : 'Translate'}</button>
-    <div className="output-window">
-      <h2>Translated Text:</h2>
-      <p className="output-text">{output}</p>
-    </div>
-  </>
-  );
+  return (
+    <section className="page">
+      <div className="page-intro">
+        <p className="section-label">Prototype</p>
+        <h2>Translator Example</h2>
+        <p>
+          This prototype uses Gemini AI for translating Corporate Language into
+          simpler text and vice versa.
+        </p>
+      </div>
+
+      <div className="translator-panel">
+        <label htmlFor="input">Input</label>
+        <input
+          type="text"
+          id="input"
+          name="input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Enter text to translate"
+        />
+        <button onClick={handleTranslate} disabled={loading}>
+          {loading ? 'Translating...' : 'Translate'}
+        </button>
+      </div>
+
+      <div className="output-window">
+        <h3>Translated Text</h3>
+        <p className="output-text">{output || 'Your translated text will appear here.'}</p>
+      </div>
+    </section>
+  )
 }

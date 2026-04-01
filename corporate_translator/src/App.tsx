@@ -6,9 +6,15 @@ import './App.css'
 
 function App() {
   return (
-    <div>
-      <header>
-        <nav>
+    <div className="site-shell">
+      <header className="site-header">
+        <div className="site-header-inner">
+          <div>
+            <p className="site-kicker">Corporate Translator</p>
+            <h1 className="site-title">Corporate language, made clear.</h1>
+          </div>
+
+          <nav className="site-nav">
           <NavLink to="/buisness-plan" end>
             Affärsplan
           </NavLink>
@@ -16,10 +22,11 @@ function App() {
           <NavLink to="/translator-example">
             Translator Example
           </NavLink>
-        </nav>
+          </nav>
+        </div>
       </header>
 
-      <main>
+      <main className="site-main">
         <Routes>
           <Route path="/buisness-plan" element={<BusinessPlan />} />
           <Route path="/idea" element={<ProjectIdea />} />
@@ -27,7 +34,7 @@ function App() {
         </Routes>
       </main>
 
-      <footer>
+      <footer className="site-footer">
         <p>© 2026 Corporate Translator</p>
       </footer>
     </div>
