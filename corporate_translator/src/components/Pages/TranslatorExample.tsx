@@ -1,47 +1,50 @@
 import { useState } from 'react';
 
+// My "bro" between api and frontend
+declare const puter: any; 
+
 export default function TranslatorExample() {
-  const [inputText, setInputText] = useState("We need to leverage our synergies to shift the paradigm before end of play.");
-  const [translatedText, setTranslatedText] = useState("");
+  const [input, setInput] = useState('');
+  const [output, setOutput] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleTranslate = () => {
-    // Simulated API call / dummy translation
-    if (inputText.toLowerCase().includes("synergies")) {
-      setTranslatedText("Vi måste samarbeta bättre för att förändra vårt arbetssätt innan dagen är slut.");
-    } else {
-      setTranslatedText("Översättning saknas för denna fras. (Prototyp)");
-    }
-  };
+  const handleTranslate = async () => {
+  setLoading(true);
+  
+  const API_KEY = import.meta.env.GEMINI_KEY;
+  const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
 
-  return (
-    <div className="translator-example page-content">
-      <h2>Prova Corporate Translator (Prototyp)</h2>
-      <p>Klistra in en mening med corporate-jargong nedan för att se hur appen fungerar i praktiken.</p>
-      
-      <div className="translator-box" style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '15px', maxWidth: '500px' }}>
-        <label htmlFor="corporate-input" style={{ fontWeight: 'bold' }}>Corporate Jargong:</label>
-        <textarea 
-          id="corporate-input"
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          rows={4}
-          style={{ width: '100%', padding: '10px', borderRadius: '5px', border: '1px solid #ccc' }}
-        />
-        
-        <button 
-          onClick={handleTranslate}
-          style={{ padding: '10px 20px', backgroundColor: '#0056b3', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold' }}
-        >
-          Översätt till klarspråk
-        </button>
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{ text: `Översätt följande text (corporate-jargong till enkel tydlig språk och vise-versa) med användning av samma språk du fick. Svara bara översättning, inget mer. Text: "${input}"` }]
+        }]
+      })
+    });
 
-        {translatedText && (
-          <div style={{ marginTop: '20px', padding: '15px', backgroundColor: '#e9ecef', borderRadius: '5px', borderLeft: '4px solid #28a745' }}>
-            <strong>Klarspråk:</strong>
-            <p style={{ margin: '10px 0 0 0' }}>{translatedText}</p>
-          </div>
-        )}
-      </div>
+    const data = await response.json();
+    const aiResponse = data.candidates[0].content.parts[0].text;
+    setOutput(aiResponse);
+  } catch (error) {
+    setOutput("Error: Check console or API key.");
+  } finally {
+    setLoading(false);
+  }
+};
+  
+  return (<>
+    <h1>Translator Example</h1>
+    <h2>This prototype uses Gemini AI för att avkoda Corporate Language och vise versa</h2>
+    <label htmlFor="input">Input </label>
+    <input type="text" id="input" name="input" value={input} onChange={(e) => setInput(e.target.value) } placeholder="Enter text to translate" />
+    <button onClick={handleTranslate} disabled={loading}>{loading ? 'Translating...' : 'Translate'}</button>
+    <div className="output-window">
+      <h2>Translated Text:</h2>
+      <p className="output-text">{output}</p>
     </div>
+  </>
   );
 }

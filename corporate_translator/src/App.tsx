@@ -5,29 +5,15 @@ import TranslatorExample from './components/Pages/TranslatorExample'
 import './App.css'
 
 function App() {
-
-
   return (
-    <div className="app-container">
+    <div>
       <header>
         <nav>
-          <NavLink
-            to="/buisness-plan"
-            className={({ isActive }) => (isActive ? 'nav-button active' : 'nav-button')}
-            end
-          >
+          <NavLink to="/buisness-plan" end>
             Affärsplan
           </NavLink>
-          <NavLink
-            to="/idea"
-            className={({ isActive }) => (isActive ? 'nav-button active' : 'nav-button')}
-          >
-            Projektidé
-          </NavLink>
-          <NavLink
-            to="/translator-example"
-            className={({ isActive }) => (isActive ? 'nav-button active' : 'nav-button')}
-          >
+          <NavLink to="/idea">Projektidé</NavLink>
+          <NavLink to="/translator-example">
             Translator Example
           </NavLink>
         </nav>
