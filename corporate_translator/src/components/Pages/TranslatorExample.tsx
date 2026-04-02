@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useState } from "react";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export default function TranslatorExample() {
-  const [input, setInput] = useState('');
-  const [output, setOutput] = useState('');
+  const [input, setInput] = useState("");
+  const [output, setOutput] = useState("");
   const [loading, setLoading] = useState(false);
   const [inputLength, setInputLength] = useState(0);
-  const [copyStatus, setCopyStatus] = useState('');
+  const [copyStatus, setCopyStatus] = useState("");
 
   const copyToClipboard = async (text: string, label: string) => {
     if (!text.trim()) {
@@ -21,33 +22,37 @@ export default function TranslatorExample() {
     }
   };
 
-  const handleTranslate = async () => {
-  setLoading(true);
-  
-  const API_KEY = import.meta.env.VITE_GEMINI_KEY;
-  const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`;
+  const handleTranslate = async (textInput: string) => {
+    setLoading(true);
 
-  try {
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [{ text: `Översätt följande text (corporate-jargong till enkel tydlig språk och vise-versa) med användning av samma språk du fick. Svara bara översättning, inget mer. Text: "${input}"` }]
-        }]
-      })
-    });
+    const API_KEY = import.meta.env.VITE_GEMINI_KEY;
+    const genAI = new GoogleGenerativeAI(API_KEY);
+    const systemInstruction: string = `
+  You are a 'Corporate-to-Human' translator. 
+  Your job is to strip away the buzzwords and tell the truth. 
+  Keep responses short, punchy, and humorous. 
+  Example: 'Synergy' -> 'Working together without fighting.'
+  Be sure to provide a translation in both directions. If the input is already in simple language, translate it into corporate speak.
+  Your response is only the translation.
+  `;
 
-    const data = await response.json();
-    const aiResponse = data.candidates[0].content.parts[0].text;
-    setOutput(aiResponse);
-  } catch (error) {
-    setOutput("Error: Check console or API key.");
-  } finally {
-    setLoading(false);
-  }
-};
-  
+    try {
+      const model = genAI.getGenerativeModel({
+        model: "gemini-2.5-flash-lite",
+        systemInstruction: systemInstruction,
+      });
+
+      const result = await model.generateContent(textInput);
+      const response = await result.response;
+      setOutput(response.text());
+    } catch (error) {
+      console.error("Translation error:", error);
+      setOutput("Sorry, something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <section className="page">
       <div className="page-intro">
@@ -55,12 +60,16 @@ export default function TranslatorExample() {
         <h2>Translator Example</h2>
         <p>
           This prototype uses Gemini AI for translating Corporate Language into
-          simpler text and vice versa.
+          simpler text and vice versa. Try it out by entering some corporate jargon or a simple message!
         </p>
       </div>
 
       <div className="translator-panel">
-        <strong><label htmlFor="input">Write a message you would like to translate (10-300 characters)</label></strong>
+        <strong>
+          <label htmlFor="input">
+            Write a message you would like to translate (10-300 characters)
+          </label>
+        </strong>
         <input
           type="text"
           id="input"
@@ -76,35 +85,39 @@ export default function TranslatorExample() {
         />
         <p>{inputLength}/300 characters</p>
         <div className="button-row">
-          <button onClick={handleTranslate} disabled={loading}>
-            {loading ? 'Translating...' : 'Translate'}
+          <button onClick={() => handleTranslate(input)} disabled={loading}>
+            {loading ? "Translating..." : "Translate"}
           </button>
           <button
             type="button"
             className="button-secondary"
-            onClick={() => copyToClipboard(input, 'Input')}
+            onClick={() => copyToClipboard(input, "Input")}
             disabled={!input.trim()}
           >
-            {copyStatus === 'Input copied.' ? 'Input Copied' : 'Copy input'}
+            {copyStatus === "Input copied." ? "Input Copied" : "Copy input"}
           </button>
         </div>
       </div>
 
       <div className="output-window">
-        <h3>Translated Text</h3>
-        <p className="output-text">{output || 'Your translated text will appear here.'}</p>
+        <h3>Translated Text:</h3>
+        <div className="output-result">
+          <p className="output-text">
+            {output || "Your translated text will appear here."}
+          </p>
+        </div>
         <div className="button-row">
           <button
             type="button"
             className="button-secondary"
-            onClick={() => copyToClipboard(output, 'Output')}
+            onClick={() => copyToClipboard(output, "Output")}
             disabled={!output.trim()}
           >
-            {copyStatus === 'Output copied.' ? 'Output Copied' : 'Copy output'}
+            {copyStatus === "Output copied." ? "Output Copied" : "Copy output"}
           </button>
         </div>
         {copyStatus && <p className="copy-status">{copyStatus}</p>}
       </div>
     </section>
-  )
+  );
 }
