@@ -10,8 +10,7 @@ function App() {
       <header className="site-header">
         <div className="site-header-inner">
           <div>
-            <p className="site-kicker">Corporate Translator</p>
-            <h1 className="site-title">Corporate language, made clear.</h1>
+            <h1>Corporate Translator</h1>
           </div>
 
           <nav className="site-nav">

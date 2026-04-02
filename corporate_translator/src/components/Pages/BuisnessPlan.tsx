@@ -48,6 +48,7 @@ export default function BusinessPlan() {
           <div className="card weaknesses">
             <h4>Weaknesses</h4>
             <ul>
+              <li>Pioneer in the niche fee</li>
               <li>Dependence on external AI technology.</li>
               <li>Value of transparency can be hard to quantify financially.</li>
               <li>Potential resistance from traditional corporate culture.</li>
