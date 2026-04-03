@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export default function TranslatorExample() {
   const [input, setInput] = useState("");
@@ -25,32 +24,14 @@ export default function TranslatorExample() {
   const handleTranslate = async (textInput: string) => {
     setLoading(true);
 
-    const API_KEY = import.meta.env.VITE_GEMINI_KEY;
-    const genAI = new GoogleGenerativeAI(API_KEY);
-    const systemInstruction: string = `
-  You are a 'Corporate-to-Human' translator. 
-  Your job is to strip away the buzzwords and tell the truth. 
-  Keep responses short, punchy, and humorous. 
-  Example: 'Synergy' -> 'Working together without fighting.'
-  Be sure to provide a translation in both directions. If the input is already in simple language, translate it into corporate speak.
-  Your response is only the translation.
-  `;
-
-    try {
-      const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash-lite",
-        systemInstruction: systemInstruction,
-      });
-
-      const result = await model.generateContent(textInput);
-      const response = await result.response;
-      setOutput(response.text());
-    } catch (error) {
-      console.error("Translation error:", error);
-      setOutput("Sorry, something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    const response = await fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: textInput }),
+    });
+    const data = await response.json();
+    setOutput(data.output);
+    setLoading(false);
   };
 
   return (
@@ -60,7 +41,8 @@ export default function TranslatorExample() {
         <h2>Translator Example</h2>
         <p>
           This prototype uses Gemini AI for translating Corporate Language into
-          simpler text and vice versa. Try it out by entering some corporate jargon or a simple message!
+          simpler text and vice versa. Try it out by entering some corporate jargon or a simple message to translate it in corporate speak!
+         <br /> <strong>(btw the API is free so feel free to test it as much as you want, but it is limited to a certain amount of requests per minute, so if it doesn't work, just wait a bit and try again)</strong>
         </p>
       </div>
 
