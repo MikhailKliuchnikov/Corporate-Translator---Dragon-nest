@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function TranslatorExample() {
   const [input, setInput] = useState("");
@@ -6,6 +6,24 @@ export default function TranslatorExample() {
   const [loading, setLoading] = useState(false);
   const [inputLength, setInputLength] = useState(0);
   const [copyStatus, setCopyStatus] = useState("");
+
+  useEffect(() => {
+    loadLastTranslation();
+  }, []);
+
+
+  const saveTranslation = (inputText: string, outputText: string) => {
+    localStorage.setItem("lastTranslation", JSON.stringify({ input: inputText, output: outputText }));
+  };
+  
+  const loadLastTranslation = () => {
+    const lastTranslation = localStorage.getItem("lastTranslation");
+    if (lastTranslation) {
+      const { input, output } = JSON.parse(lastTranslation);
+      setInput(input);
+      setOutput(output);
+    }
+  }
 
   const copyToClipboard = async (text: string, label: string) => {
     if (!text.trim()) {
@@ -32,6 +50,7 @@ export default function TranslatorExample() {
     const data = await response.json();
     setOutput(data.output);
     setLoading(false);
+    saveTranslation(input, data.output);
   };
 
   return (
@@ -39,6 +58,7 @@ export default function TranslatorExample() {
       <div className="page-intro">
         <p className="section-label">Prototype</p>
         <h2>Translator Example</h2>
+        <h2 style={{ color: "red" }}>Live-translator isn't available. This page is spared as legacy. Check out real translations on "Website" part of the application!</h2>
         <p>
           This prototype uses Gemini AI for translating Corporate Language into
           simpler text and vice versa. Try it out by entering some corporate jargon or a simple message to translate it in corporate speak!
