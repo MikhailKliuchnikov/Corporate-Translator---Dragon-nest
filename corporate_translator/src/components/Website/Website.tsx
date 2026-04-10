@@ -1,12 +1,22 @@
+import { Outlet, NavLink } from "react-router-dom";
+
 export default function Website() {
   return (
     <section className="page">
-      <div className="page-intro">
+      <div className="website-header">
         <p className="section-label">Website</p>
-        <h2>Short about Website</h2>
+        <nav>
+          <NavLink to="/website/translator">Translator</NavLink>
+          <NavLink to="/website/live-voice-translator">Live Voice Translator</NavLink>
+          <NavLink to="/website/about-us">About Us</NavLink>
+         </nav>
       </div>
 
-      <p>This is the website section. Here we will present the website of the Corporate Translator project, showcasing its features, design, and user experience.</p>
+      <div className="website-main">
+      <Outlet />
+      </div>
+
+      
     </section>
   )
 }

@@ -8,7 +8,7 @@ export default function Presentation() {
         <div className="site-header-inner">
           <div>
             <h1>Presentation</h1>
-            <h3>This part of the website is a legacy part for the Inlämningsuppgift 1: Setup. To explore the website, please navigate to the other section: Website via navigation in header.</h3>
+            <h4>This part of the website is a legacy part for the Inlämningsuppgift 1: Setup. <br /> To explore the website, please navigate to the other section: Website via navigation in header.</h4>
           </div>
 
           <nav className="site-nav">
