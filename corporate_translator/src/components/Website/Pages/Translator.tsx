@@ -74,9 +74,9 @@ export default function Translator() {
           ) : (
             <>
               <label htmlFor="translator-output-result">Translated text:</label>
-              <h6 id="translator-output-result">
+              <h3 id="translator-output-result">
                 {output || "Translation will appear here."}
-              </h6>
+              </h3>
             </>
           )}
         </div>

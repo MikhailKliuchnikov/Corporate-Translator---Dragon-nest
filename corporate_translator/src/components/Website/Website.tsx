@@ -5,7 +5,7 @@ export default function Website() {
     <section className="page">
       <div className="website-header">
         <p className="section-label">Website</p>
-        <nav>
+        <nav className="site-nav">
           <NavLink to="/website/translator">Translator</NavLink>
           <NavLink to="/website/live-voice-translator">Live Voice Translator</NavLink>
           <NavLink to="/website/about-us">About Us</NavLink>

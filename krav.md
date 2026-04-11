@@ -38,5 +38,11 @@ Alla komponenter är skrivna med tsx och kompileras till jsx syntaxen.
 
 - När man klickar på Translator.tsx (Translator i Webbsidan), då renderas den sista översättningen man gjort.
 
-- I app används egen css, eller ett bibliotek för att ge dina komponenter stil och form
-- I app används egen css för att ge dina komponenter rörelser
+9.I app används egen css, eller ett bibliotek för att ge dina komponenter stil och form
+
+- Samma css som förut används med enkel stil.
+
+10.I app används egen css för att ge dina komponenter rörelser
+
+- Jag varit lite sugen på att göra en "Circular Reveal" animationen varje gång man klickar mellan "Website" och "Presentationen". Men det visade sig att bli ganska komplecerad. Så kanske nästa gång :)
+s
