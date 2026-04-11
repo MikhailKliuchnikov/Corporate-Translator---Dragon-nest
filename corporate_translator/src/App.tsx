@@ -1,7 +1,12 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
-import BusinessPlan from './components/Pages/BuisnessPlan'
-import ProjectIdea from './components/Pages/ProjectDescription'
-import TranslatorExample from './components/Pages/TranslatorExample'
+import Presentation from './components/Presentation/Presentation'
+import BusinessPlan from './components/Presentation/Pages/BuisnessPlan'
+import ProjectIdea from './components/Presentation/Pages/ProjectDescription'
+import Website from './components/Website/Website'
+import TranslatorExample from './components/Presentation/Pages/TranslatorExample'
+import Translator from './components/Website/Pages/Translator'
+import AboutUs from './components/Website/Pages/AboutUs'
+import LiveVoiceTranslator from './components/Website/Pages/LiveVoiceTranslator'
 import './App.css'
 
 function App() {
@@ -14,22 +19,31 @@ function App() {
           </div>
 
           <nav className="site-nav">
-          <NavLink to="/buisness-plan" end>
-            Affärsplan
+          <NavLink to="/presentation" end>
+            Presentation
           </NavLink>
-          <NavLink to="/idea">Projektidé</NavLink>
-          <NavLink to="/translator-example">
-            Translator Example
-          </NavLink>
+          <NavLink to="/website">Website</NavLink>
+         
           </nav>
         </div>
       </header>
 
       <main className="site-main">
         <Routes>
-          <Route path="/buisness-plan" element={<BusinessPlan />} />
-          <Route path="/idea" element={<ProjectIdea />} />
-          <Route path="/translator-example" element={<TranslatorExample />} />
+          <Route path="/" element={<Presentation />} />
+
+          <Route path="/presentation" element={<Presentation />}>
+            <Route path="/presentation/buisness-plan" element={<BusinessPlan />} />
+            <Route path="/presentation/idea" element={<ProjectIdea />} />
+            <Route path="/presentation/translator-example" element={<TranslatorExample />} />
+          </Route>
+
+          <Route path="/website" element={<Website />}>
+            <Route path="/website/translator" element={<Translator/>} />
+            <Route path="/website/live-voice-translator" element={<LiveVoiceTranslator/>} />
+            <Route path="/website/about-us" element={<AboutUs/>} />
+          </Route>
+          
         </Routes>
       </main>
 
