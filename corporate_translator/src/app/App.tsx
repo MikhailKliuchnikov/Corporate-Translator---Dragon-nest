@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
 import './App.css'
+import TranslatorComponent from './pages/TranslatorComponent'
 
 function App() {
   return (
@@ -11,19 +12,15 @@ function App() {
           </div>
 
           <nav className="site-nav">
-          <NavLink to="/presentation" end>
-            Presentation
-          </NavLink>
-          <NavLink to="/website">Website</NavLink>
-         
+            <NavLink to="/Translator">Translator</NavLink>
           </nav>
         </div>
       </header>
 
       <main className="site-main">
         <Routes>
-
-
+          <Route path="/Translator" element={<TranslatorComponent />} />
+          {/* TO DO  */}
           
         </Routes>
       </main>
