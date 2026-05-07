@@ -45,4 +45,3 @@ Alla komponenter är skrivna med tsx och kompileras till jsx syntaxen.
 10.I app används egen css för att ge dina komponenter rörelser
 
 - Jag varit lite sugen på att göra en "Circular Reveal" animationen varje gång man klickar mellan "Website" och "Presentationen". Men det visade sig att bli ganska komplecerad. Så kanske nästa gång :)
-s
