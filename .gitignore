@@ -6,6 +6,8 @@
 # Dependency directories
 node_modules/
 corporate_translator/node_modules/
+corporate_translator/Backend/node_modules/
+corporate_translator/Frontend/node_modules/
 
 # Build output
 dist/
@@ -22,6 +24,21 @@ corporate_translator/dist-ssr/
 corporate_translator/.env
 corporate_translator/.env.local
 corporate_translator/.env.*.local
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+
+**/bin/
+**/obj/
+
+.env
+.env.local
+.env.*.local
+.DS_Store
+.vscode/
+.idea/
+.vercel/
 
 # Logs
 *.log
