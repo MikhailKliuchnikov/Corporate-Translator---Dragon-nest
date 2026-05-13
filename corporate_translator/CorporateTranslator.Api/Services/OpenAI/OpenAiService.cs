@@ -33,10 +33,15 @@ public class OpenAiService : IOpenAiService
     {
         var chatClient = _client.GetChatClient("gpt-4.1-mini");
 
-        ChatCompletion completion = await chatClient.CompleteChatAsync([
-            new SystemChatMessage(systemPrompt),
-            new UserChatMessage(userPrompt)
-        ]);
+        ChatCompletion completion = await chatClient.CompleteChatAsync(
+            [
+                new SystemChatMessage(systemPrompt),
+                new UserChatMessage(userPrompt)
+            ],
+            new ChatCompletionOptions
+            {
+                ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat()
+            });
 
         var jsonResponse = completion.Content[0].Text;
 
@@ -62,7 +67,7 @@ public class OpenAiService : IOpenAiService
             }
 
             switch (message.Role.Trim().ToLowerInvariant())
-            {
+            {   
                 case "user":
                     chatMessages.Add(new UserChatMessage(message.Content));
                     break;
@@ -104,7 +109,7 @@ public class OpenAiService : IOpenAiService
             audioStream,
             audioFile.FileName);
 
-        TranscriptionResponse result = new TranscriptionResponse(); 
+        TranscriptionResponse result = new TranscriptionResponse();
         result.Transcript = transcription.Text;
 
         return result;

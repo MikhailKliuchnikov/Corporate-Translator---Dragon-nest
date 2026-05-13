@@ -11,7 +11,7 @@ namespace CorporateTranslator.Api.Controllers
             return Ok(new
             {
                 status = "ok",
-                service = "CorporateTranslator.Api"
+                service = "IT WORKS"
             });
         }
 
