@@ -1,41 +1,20 @@
-# Corporate Translator
+# Corporate translator - backend
 
-Presentation made of 3 component-pages - short buisness plan summary/pitch, short description of how the project I will be building in the course will look like and a very simple demo version of the translator that uses Gemini AI.
+The backend of the application Corporate Translator. Build with ASP.NET, the backend's current function is to manage all the communication between OpenAI API and frontend. Made with object oriented principals in mind: Models, Services, Prompts and Controllers are separated from each other and are responsible for their own piece of work. Which makes the application scalable in the future as well as it creates cleaner information flow and makes the code cleaner and easier to read.
+Right now, in the MVP stage of development, the Backend is more about dynamically flowing data, rather than about databases, user management etc.
 
-## Innehållet
+Backend provides 3 POST methods:
 
-- Versioning
-- How to start locally
-- Link to Digital Ocean
+- /chat - chat with AI
+- /voice - recieves a FormData formated request
+- /translate - a regular translator
 
-## Versioning
+And 2 GET methods:
 
-- `main`: latest submitted release
-- `development`: ongoing work
-- `v1.0.0`: Inlämning 1
-- `v2.0.0`: Inlämning 2
+- /health - Test-request to show that backend is alive
+- /capabilities - Sends all the options Corporate Translator provides (languages, tones, features)
 
-## How To Start
+While GET methods are mostly static, POST methods are where the dynamic data lives. The flow is:
+Controller recieves a request -> invokes it's specific service -> service manages data and invokes OpenAI service -> Controller sends a response back.
 
-### Local development
-
-```bash
-cd corporate_translator
-npm install
-npm run dev 
-```
-
-### Production build
-
-```bash
-cd corporate_translator
-npm run build
-npm run preview
-Open the local URL shown by Vite, usually http://localhost:5173.
-```
-
-### Digital Ocean deployment
-
-Note: Translator in the presentation part used a Vercel function and it has been deleted since app migrated to DO. So it is left as legacy, but the translator feature does not work.
-
-[This is the Digital Ocean deployment!](https://corporate-translator-6zroz.ondigitalocean.app) translation example dock funkar ej på Digital Ocean (funkar inte än i alla fall för att den använder en vercel function, men sedan Uppgift 2 är vara en vy då lämnar jag koden så länge)
+ErrorHandlingMiddleware is present to make sure the server does not crash whenever something goes wrong and instead sends a generic description of what did went wrong.
