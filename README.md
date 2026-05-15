@@ -1,6 +1,6 @@
 # Corporate translator - backend
 
-The backend of the application Corporate Translator. Build with ASP.NET, the backend's current function is to manage all the communication between OpenAI API and frontend. Made with object oriented principals in mind: Models, Services, Prompts and Controllers are separated from each other and are responsible for their own piece of work. Which makes the application scalable in the future as well as it creates cleaner information flow and makes the code cleaner and easier to read.
+The backend of the application Corporate Translator. Build with ASP.NET 8.0, the backend's current function is to manage all the communication between OpenAI API and frontend. Made with object oriented principals in mind: Models, Services, Prompts and Controllers are separated from each other and are responsible for their own piece of work. Which makes the application scalable in the future as well as it creates cleaner information flow and makes the code cleaner and easier to read.
 Right now, in the MVP stage of development, the Backend is more about dynamically flowing data, rather than about databases, user management etc.
 
 Backend provides 3 POST methods:
