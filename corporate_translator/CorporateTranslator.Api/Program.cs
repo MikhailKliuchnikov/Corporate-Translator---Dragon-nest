@@ -38,7 +38,8 @@ public partial class Program
                 else
                 {
                     policy
-                        .WithOrigins("http://localhost:5173")
+                        .WithOrigins("http://localhost:5173",
+                        "https://frontend-corporate-translator.vercel.app")
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 }
