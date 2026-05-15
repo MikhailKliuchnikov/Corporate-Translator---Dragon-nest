@@ -39,9 +39,7 @@ public partial class Program
                 {
                     policy
                         .WithOrigins("http://localhost:5173",
-                        "https://frontend-corporate-translator.vercel.app",
-                        "https://frontend-corporate-tran-git-d5554a-mikhailkliuchnikovs-projects.vercel.app",
-                        "frontend-corporate-translator-d1ew9t0tw.vercel.app")
+                        "https://frontend-corporate-translator.vercel.app")
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 }
