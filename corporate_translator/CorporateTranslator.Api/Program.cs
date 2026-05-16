@@ -24,25 +24,27 @@ public partial class Program
         {
             options.AddPolicy("FrontendCors", policy =>
             {
-                var allowedOrigins = builder.Configuration
-                .GetSection("AllowedOrigins")
-                .Get<string[]>() ?? [];
+                var defaultOrigins = new[]
+                {
+                    "http://localhost:5173",
+                    "https://frontend-corporate-translator.vercel.app"
+                };
 
-                if (allowedOrigins.Length > 0)
-                {
-                    policy
-                        .WithOrigins(allowedOrigins)
-                        .AllowAnyHeader()
-                        .AllowAnyMethod();
-                }
-                else
-                {
-                    policy
-                        .WithOrigins("http://localhost:5173",
-                        "https://frontend-corporate-translator.vercel.app")
-                        .AllowAnyHeader()
-                        .AllowAnyMethod();
-                }
+                var configuredOrigins = builder.Configuration
+                    .GetSection("AllowedOrigins")
+                    .Get<string[]>() ?? [];
+
+                var allowedOrigins = defaultOrigins
+                    .Concat(configuredOrigins)
+                    .Where(origin => !string.IsNullOrWhiteSpace(origin))
+                    .Select(origin => origin.Trim().TrimEnd('/'))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+
+                policy
+                    .WithOrigins(allowedOrigins)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
             });
         });
 
