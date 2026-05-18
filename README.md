@@ -18,3 +18,19 @@ While GET methods are mostly static, POST methods are where the dynamic data liv
 Controller recieves a request -> invokes it's specific service -> service manages data and invokes OpenAI service -> Controller sends a response back.
 
 ErrorHandlingMiddleware is present to make sure the server does not crash whenever something goes wrong and instead sends a generic description of what did went wrong.
+
+THe backend is deployed to DigitalOcean by the address: [Digital Ocean deployment: ASP.NET backend REST API](https://corporate-translator-backend-3a7cc.ondigitalocean.app/)
+
+The link to the frontend repository: https://github.com/MikhailKliuchnikov/Frontend-Corporate-Translator
+The repository contains a vercel-deployment of the page as well. ***README.md in the frontend-repository has the relevant information regarding the fronend. This README is specifically for backend part of the application.
+The Backend is not essentially connected specifically to the frontend anyhow, acting as a stateless and independant REST API
+
+In order to start the app: first decide which PORT you will be using.
+Whatever PORT number you will decide to use (or use standart, aldreay cors-configured port: "http://localhost:5173")
+in appsettings.json you would need to add that PORT to the "AllowedOrigins" as a string.
+
+Afterwards, run in the folder:
+dotnet build
+dotnet run
+
+Should be working now.
