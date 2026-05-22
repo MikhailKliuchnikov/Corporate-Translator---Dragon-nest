@@ -1,6 +1,33 @@
 @CorporateTranslator.Api_HostAddress = http://localhost:5025
 
-GET {{CorporateTranslator.Api_HostAddress}}/weatherforecast/
+GET {{CorporateTranslator.Api_HostAddress}}/health
 Accept: application/json
 
 ###
+
+GET {{CorporateTranslator.Api_HostAddress}}/capabilities
+Accept: application/json
+
+###
+
+POST {{CorporateTranslator.Api_HostAddress}}/api/v1/translate
+Content-Type: application/json
+
+{
+  "text_input": "We need to leverage cross-functional synergies.",
+  "prompt": "simplify",
+  "custom_prompt": "",
+  "client": "website"
+}
+
+###
+
+POST {{CorporateTranslator.Api_HostAddress}}/api/v1/translate
+Content-Type: application/json
+
+{
+  "text_input": "We need to leverage cross-functional synergies.",
+  "prompt": "custom_prompt",
+  "custom_prompt": "Make this warmer and easier to understand.",
+  "client": "website"
+}

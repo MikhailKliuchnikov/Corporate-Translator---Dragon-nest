@@ -1,3 +1,4 @@
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.2.0
@@ -5,6 +6,8 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "corporate_translator", "corporate_translator", "{B02286C7-5676-F7FE-745D-9E63C8031009}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CorporateTranslator.Api", "corporate_translator\CorporateTranslator.Api\CorporateTranslator.Api.csproj", "{17E9A06B-4D8B-4372-5A60-851933CD4D17}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CorporateTranslator.Api.Tests", "corporate_translator\CorporateTranslator.Api.Tests\CorporateTranslator.Api.Tests.csproj", "{02866A99-8F30-4BA7-A18A-55B232EA7D97}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -16,12 +19,17 @@ Global
 		{17E9A06B-4D8B-4372-5A60-851933CD4D17}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{17E9A06B-4D8B-4372-5A60-851933CD4D17}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{17E9A06B-4D8B-4372-5A60-851933CD4D17}.Release|Any CPU.Build.0 = Release|Any CPU
+		{02866A99-8F30-4BA7-A18A-55B232EA7D97}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{02866A99-8F30-4BA7-A18A-55B232EA7D97}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{02866A99-8F30-4BA7-A18A-55B232EA7D97}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{02866A99-8F30-4BA7-A18A-55B232EA7D97}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{17E9A06B-4D8B-4372-5A60-851933CD4D17} = {B02286C7-5676-F7FE-745D-9E63C8031009}
+		{02866A99-8F30-4BA7-A18A-55B232EA7D97} = {B02286C7-5676-F7FE-745D-9E63C8031009}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D10803E9-B887-4473-B7DD-3CFFC2E0FA7F}

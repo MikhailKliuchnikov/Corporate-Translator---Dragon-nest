@@ -17,6 +17,7 @@ namespace CorporateTranslator.Api.Controllers
         }
 
         [HttpPost]
+        [HttpPost("/api/v1/translate")]
         public async Task<ActionResult<TranslationResponse>> Translate(
             [FromBody] TranslationRequest request)
         {

@@ -1,3 +1,4 @@
+using CorporateTranslator.Api.Models.Requests;
 using CorporateTranslator.Api.Models.Responses;
 using CorporateTranslator.Api.Services.Voice;
 using Microsoft.AspNetCore.Mvc;
@@ -16,16 +17,21 @@ namespace CorporateTranslator.Api.Controllers
         }
 
         [HttpPost]
+        [HttpPost("/api/v1/voice")]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<VoiceTranslationResponse>> CreateVoiceResponse(
-            IFormFile audioFile)
+            [FromForm] VoiceTranslationRequest request)
         {
-            if (audioFile is null)
+            if (request.AudioFile is null)
             {
                 return BadRequest(new { error = "Audio file is required." });
             }
 
-            var response = await _voiceService.TranslateVoiceAsync(audioFile);
+            var response = await _voiceService.TranslateVoiceAsync(
+                request.AudioFile,
+                request.Prompt,
+                request.CustomPrompt);
+
             return Ok(response);
         }
     }

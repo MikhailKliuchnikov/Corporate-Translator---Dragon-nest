@@ -6,5 +6,7 @@ public interface IVoiceService
 {
     Task<TranscriptionResponse> TranscribeVoiceAsync(IFormFile audioFile);
     Task<VoiceTranslationResponse> TranslateVoiceAsync(
-        IFormFile audioFile);
+        IFormFile audioFile,
+        string prompt,
+        string customPrompt);
 }

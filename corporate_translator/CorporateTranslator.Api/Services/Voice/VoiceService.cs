@@ -24,22 +24,29 @@ public class VoiceService : IVoiceService
     }
 
     public async Task<VoiceTranslationResponse> TranslateVoiceAsync(
-        IFormFile audioFile)
+        IFormFile audioFile,
+        string prompt,
+        string customPrompt)
     {
         var transcription = await _openAiService.TranscribeAudioAsync(audioFile);
 
         var translation = await _translationService.TranslateText(new TranslationRequest
         {
             TextInput = transcription.Transcript,
-            DeclaredTone = string.Empty,
-            DeclaredLanguage = string.Empty,
-            TargetLanguage = string.Empty
+            Prompt = prompt,
+            CustomPrompt = customPrompt,
+            Client = "voice"
         });
 
         return new VoiceTranslationResponse
         {
             Transcript = transcription.Transcript,
-            TranslatedText = translation.Output
+            Prompt = translation.Prompt,
+            CustomPrompt = translation.CustomPrompt,
+            TranslatedText = translation.Output,
+            Error = translation.Error,
+            Warnings = translation.Warnings,
+            Confidence = translation.Confidence
         };
     }
 }

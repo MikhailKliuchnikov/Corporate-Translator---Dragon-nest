@@ -6,16 +6,57 @@ Right now, in the MVP stage of development, the Backend is more about dynamicall
 Backend provides 3 POST methods:
 
 - /chat - chat with AI
-- /voice - recieves a FormData formated request
-- /translate - a regular translator
+- /voice and /api/v1/voice - recieves a FormData formated request with audio and selected prompt mode
+- /translate and /api/v1/translate - a regular translator
 
 And 2 GET methods:
 
-- /health - Test-request to show that backend is alive
-- /capabilities - Sends all the options Corporate Translator provides (languages, tones, features)
+- /health and /api/v1/health - Test-request to show that backend is alive
+- /capabilities and /api/v1/capabilities - Sends all prompt options Corporate Translator provides
 
 While GET methods are mostly static, POST methods are where the dynamic data lives. The flow is:
 Controller recieves a request -> invokes it's specific service -> service manages data and invokes OpenAI service -> Controller sends a response back.
+
+Translation requests are prompt-key based. Clients should not send model-management details such as declared tone, declared language or target language. The backend owns prepared prompt behavior and global rules such as preserving meaning and not inventing facts.
+
+Example request:
+
+```json
+{
+  "text_input": "We need to leverage cross-functional synergies.",
+  "prompt": "simplify",
+  "custom_prompt": "",
+  "client": "website"
+}
+```
+
+Supported prepared prompt keys:
+
+- simplify
+- formal
+- clarify
+- translate_sv
+- translate_en
+- custom_prompt
+
+For custom prompt requests, set `prompt` to `custom_prompt` and put the short user instruction in `custom_prompt`:
+
+```json
+{
+  "text_input": "We need to leverage cross-functional synergies.",
+  "prompt": "custom_prompt",
+  "custom_prompt": "Make this warmer and easier to understand.",
+  "client": "website"
+}
+```
+
+When any prepared prompt except `custom_prompt` is selected, the backend ignores `custom_prompt`.
+
+Voice translation uses the same prompt modes. Send multipart form data with:
+
+- `audioFile` - the audio file
+- `prompt` - one of the supported prompt keys
+- `custom_prompt` - required only when `prompt` is `custom_prompt`
 
 ErrorHandlingMiddleware is present to make sure the server does not crash whenever something goes wrong and instead sends a generic description of what did went wrong.
 
