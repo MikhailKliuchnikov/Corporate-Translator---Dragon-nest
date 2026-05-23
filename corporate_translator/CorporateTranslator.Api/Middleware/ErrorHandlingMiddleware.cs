@@ -23,14 +23,28 @@ public class ErrorHandlingMiddleware
         }
         catch(ArgumentException ex)
         {
+            context.Items[UsageTelemetryMiddleware.ErrorCategoryItemKey] = "validation_or_business_error";
+
             await WriteErrorResponseAsync(
                 context,
                 HttpStatusCode.BadRequest,
                 ex.Message
             );
         }
+        catch(OperationCanceledException ex)
+        {
+            context.Items[UsageTelemetryMiddleware.ErrorCategoryItemKey] = "timeout_or_cancelled";
+            _logger.LogError(ex, "Request was cancelled or timed out");
+
+            await WriteErrorResponseAsync(
+                context,
+                HttpStatusCode.InternalServerError,
+                "Something went wrong"
+            );
+        }
         catch(Exception ex)
         {
+            context.Items[UsageTelemetryMiddleware.ErrorCategoryItemKey] = CategorizeException(ex);
             _logger.LogError(ex, "Unhandled API exception");
             await WriteErrorResponseAsync(
                 context,
@@ -59,5 +73,25 @@ public class ErrorHandlingMiddleware
         });
 
         await context.Response.WriteAsync(response);
+    }
+
+    private static string CategorizeException(Exception exception)
+    {
+        var type = exception.GetType();
+        var namespaceName = type.Namespace ?? string.Empty;
+
+        if (exception is InvalidOperationException
+            && exception.Message.Contains("OpenAI returned", StringComparison.OrdinalIgnoreCase))
+        {
+            return "invalid_openai_response";
+        }
+
+        if (namespaceName.Contains("OpenAI", StringComparison.OrdinalIgnoreCase)
+            || namespaceName.Contains("ClientModel", StringComparison.OrdinalIgnoreCase))
+        {
+            return "openai_failure";
+        }
+
+        return "unhandled_error";
     }
 }

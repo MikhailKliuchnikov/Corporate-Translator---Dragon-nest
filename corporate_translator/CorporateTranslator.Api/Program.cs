@@ -1,12 +1,24 @@
+using CorporateTranslator.Api.Data;
 using CorporateTranslator.Api.Middleware;
+using CorporateTranslator.Api.Models.Auth;
 using CorporateTranslator.Api.Options;
+using CorporateTranslator.Api.RateLimiting;
+using CorporateTranslator.Api.Services.Auth;
 using CorporateTranslator.Api.Services.Chat;
 using CorporateTranslator.Api.Services.OpenAI;
 using CorporateTranslator.Api.Services.Prompts;
 using CorporateTranslator.Api.Services.Translation;
 using CorporateTranslator.Api.Services.Voice;
+using CorporateTranslator.Api.Swagger;
+using CorporateTranslator.Api.Telemetry;
+using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
+using System.Text.Json;
+using System.Threading.RateLimiting;
 
 public partial class Program
 {
@@ -33,12 +45,100 @@ public partial class Program
 
         builder.Services.Configure<OpenAiOptions>(
             builder.Configuration.GetSection("OpenAI"));
+        builder.Services.Configure<RateLimitOptions>(
+            builder.Configuration.GetSection("RateLimiting"));
+        builder.Services.Configure<AdminSeedOptions>(
+            builder.Configuration.GetSection("AdminSeed"));
+
+        builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        {
+            options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
+        });
+
+        builder.Services
+            .AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.SignIn.RequireConfirmedEmail = false;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+            })
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddSignInManager()
+            .AddDefaultTokenProviders();
+
+        builder.Services
+            .AddAuthentication(IdentityConstants.BearerScheme)
+            .AddBearerToken(IdentityConstants.BearerScheme);
+
+        builder.Services.Configure<BearerTokenOptions>(
+            IdentityConstants.BearerScheme,
+            options =>
+            {
+                options.BearerTokenExpiration = TimeSpan.FromHours(1);
+                options.RefreshTokenExpiration = TimeSpan.FromDays(14);
+            });
+
+        builder.Services.AddAuthorization(options =>
+        {
+            options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+        });
+
+        builder.Services.AddRateLimiter(options =>
+        {
+            var rateLimits = builder.Configuration
+                .GetSection("RateLimiting")
+                .Get<RateLimitOptions>() ?? new RateLimitOptions();
+
+            options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+                CreateFixedWindowLimiter(
+                    IsAiEndpoint,
+                    RateLimitPartitionKeys.UserOrIp,
+                    rateLimits.AiRequestsPerMinute,
+                    TimeSpan.FromMinutes(1),
+                    "ai-minute"),
+                CreateFixedWindowLimiter(
+                    IsAiEndpoint,
+                    RateLimitPartitionKeys.UserOrIp,
+                    rateLimits.AiRequestsPerDay,
+                    TimeSpan.FromDays(1),
+                    "ai-day"),
+                CreateFixedWindowLimiter(
+                    IsAuthEndpoint,
+                    RateLimitPartitionKeys.Ip,
+                    rateLimits.AuthRequestsPerMinute,
+                    TimeSpan.FromMinutes(1),
+                    "auth-minute"),
+                CreateFixedWindowLimiter(
+                    IsPublicReadEndpoint,
+                    RateLimitPartitionKeys.Ip,
+                    rateLimits.PublicRequestsPerMinute,
+                    TimeSpan.FromMinutes(1),
+                    "public-minute"));
+
+            options.OnRejected = async (context, token) =>
+            {
+                context.HttpContext.Items[UsageTelemetryMiddleware.ErrorCategoryItemKey] = "rate_limited";
+                context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                context.HttpContext.Response.ContentType = "application/json";
+
+                await context.HttpContext.Response.WriteAsync(
+                    JsonSerializer.Serialize(new { error = "Rate limit exceeded." }),
+                    token);
+            };
+        });
 
         builder.Services.AddScoped<IOpenAiService, OpenAiService>();
         builder.Services.AddScoped<IPromptResolver, PromptResolver>();
         builder.Services.AddScoped<ITranslationService, TranslationService>();
         builder.Services.AddScoped<IVoiceService, VoiceService>();
         builder.Services.AddScoped<IChatService, ChatService>();
+        builder.Services.AddScoped<IUsageEventRecorder, UsageEventRecorder>();
+        builder.Services.AddScoped<IAdminSeeder, AdminSeeder>();
 
         builder.Services.AddCors(options =>
         {
@@ -69,22 +169,104 @@ public partial class Program
         });
 
         builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen();
+        builder.Services.AddSwaggerGen(options =>
+        {
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            {
+                Name = "Authorization",
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "Identity bearer token",
+                In = ParameterLocation.Header,
+                Description = "Enter the bearer token returned from /auth/login."
+            });
+
+            options.OperationFilter<AuthorizeOperationFilter>();
+        });
 
         var app = builder.Build();
 
+        using (var scope = app.Services.CreateScope())
+        {
+            var adminSeeder = scope.ServiceProvider.GetRequiredService<IAdminSeeder>();
+            adminSeeder.SeedAsync().GetAwaiter().GetResult();
+        }
+
+        app.UseHttpsRedirection();
+
+        app.UseRouting();
+
+        app.UseCors("FrontendCors");
+
+        app.UseAuthentication();
+        app.UseMiddleware<UsageTelemetryMiddleware>();
         app.UseMiddleware<ErrorHandlingMiddleware>();
 
         app.UseSwagger(options => { });
         app.UseSwaggerUI();
 
-        app.UseHttpsRedirection();
-
-        app.UseCors("FrontendCors");
+        app.UseRateLimiter();
+        app.UseAuthorization();
 
         app.MapControllers();
 
         app.Run();
+    }
+
+    private static PartitionedRateLimiter<HttpContext> CreateFixedWindowLimiter(
+        Func<HttpContext, bool> applies,
+        Func<HttpContext, string> partitionKey,
+        int permitLimit,
+        TimeSpan window,
+        string suffix)
+    {
+        return PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        {
+            if (!applies(context))
+            {
+                return RateLimitPartition.GetNoLimiter($"none:{suffix}");
+            }
+
+            return RateLimitPartition.GetFixedWindowLimiter(
+                $"{partitionKey(context)}:{suffix}",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = Math.Max(permitLimit, 1),
+                    Window = window,
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                });
+        });
+    }
+
+    private static bool IsAiEndpoint(HttpContext context)
+    {
+        var path = NormalizePath(context);
+
+        return path is "translate" or "api/v1/translate" or "chat" or "voice" or "api/v1/voice";
+    }
+
+    private static bool IsAuthEndpoint(HttpContext context)
+    {
+        return NormalizePath(context).StartsWith("auth/", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsPublicReadEndpoint(HttpContext context)
+    {
+        if (!HttpMethods.IsGet(context.Request.Method))
+        {
+            return false;
+        }
+
+        var path = NormalizePath(context);
+
+        return path is "health" or "api/v1/health" or "capabilities" or "api/v1/capabilities"
+            || path.StartsWith("swagger", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string NormalizePath(HttpContext context)
+    {
+        return context.Request.Path.Value?.Trim('/').ToLowerInvariant() ?? string.Empty;
     }
 
     private static Dictionary<string, string[]> BuildValidationErrors(ModelStateDictionary modelState)
@@ -133,6 +315,9 @@ public partial class Program
             "AudioFile" => "audioFile",
             "Prompt" => "prompt",
             "Client" => "client",
+            "DisplayName" => "display_name",
+            "Email" => "email",
+            "Password" => "password",
             "Messages" => "messages",
             "Role" => "role",
             "Content" => "content",

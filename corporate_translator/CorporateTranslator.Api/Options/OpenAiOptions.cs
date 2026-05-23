@@ -1,8 +1,11 @@
-using System;
-
 namespace CorporateTranslator.Api.Options;
 
 public class OpenAiOptions
 {
+    public const string DefaultModel = "gpt-4.1-mini";
+    public const string DefaultAudioModel = "whisper-1";
+
     public string ApiKey { get; set; } = string.Empty;
+    public string Model { get; set; } = DefaultModel;
+    public string AudioModel { get; set; } = DefaultAudioModel;
 }

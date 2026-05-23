@@ -12,6 +12,8 @@ namespace CorporateTranslator.Api.Services.OpenAI;
 public class OpenAiService : IOpenAiService
 {
     private readonly OpenAIClient _client;
+    private readonly string _model;
+    private readonly string _audioModel;
     private readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNameCaseInsensitive = true
@@ -25,13 +27,15 @@ public class OpenAiService : IOpenAiService
         }
 
         _client = new OpenAIClient(options.Value.ApiKey);
+        _model = ResolveModelName(options.Value.Model, OpenAiOptions.DefaultModel);
+        _audioModel = ResolveModelName(options.Value.AudioModel, OpenAiOptions.DefaultAudioModel);
     }
 
     public async Task<TranslationResponse> CreateTranslationResponseAsync(
         string systemPrompt,
         string userPrompt)
     {
-        var chatClient = _client.GetChatClient("gpt-4.1-mini");
+        var chatClient = _client.GetChatClient(_model);
 
         ChatCompletion completion = await chatClient.CompleteChatAsync(
             [
@@ -86,7 +90,7 @@ public class OpenAiService : IOpenAiService
             throw new ArgumentException("At least one chat message is required.", nameof(messages));
         }
 
-        var chatClient = _client.GetChatClient("gpt-4.1-mini");
+        var chatClient = _client.GetChatClient(_model);
         ChatCompletion completion = await chatClient.CompleteChatAsync(chatMessages);
 
         return new ChatResponse
@@ -102,7 +106,7 @@ public class OpenAiService : IOpenAiService
             throw new ArgumentException("Audio file is empty.", nameof(audioFile));
         }
 
-        var audioClient = _client.GetAudioClient("whisper-1");
+        var audioClient = _client.GetAudioClient(_audioModel);
         await using var audioStream = audioFile.OpenReadStream();
 
         AudioTranscription transcription = await audioClient.TranscribeAudioAsync(
@@ -148,5 +152,12 @@ public class OpenAiService : IOpenAiService
         }
 
         return trimmed[(firstNewLine + 1)..lastFence].Trim();
+    }
+
+    private static string ResolveModelName(string configuredModel, string defaultModel)
+    {
+        return string.IsNullOrWhiteSpace(configuredModel)
+            ? defaultModel
+            : configuredModel.Trim();
     }
 }
