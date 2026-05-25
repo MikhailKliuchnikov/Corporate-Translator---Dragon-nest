@@ -3,42 +3,35 @@
 .idea/
 .vscode/
 
+# Environment and local secret files
+.env
+.env.*
+*.env
+local.env
+.local.env
+**/appsettings.Local.json
+
 # Dependency directories
 node_modules/
-corporate_translator/node_modules/
-corporate_translator/Backend/node_modules/
-corporate_translator/Frontend/node_modules/
+**/node_modules/
 
-# Build output
+# Build, test, and generated output
 dist/
 build/
 coverage/
-corporate_translator/dist/
-corporate_translator/dist-ssr/
-
-
-# Environment files
-.env
-.env.local
-.env.*.local
-corporate_translator/.env
-corporate_translator/.env.local
-corporate_translator/.env.*.local
-**/node_modules/
 **/dist/
+**/dist-ssr/
 **/build/
 **/coverage/
-
 **/bin/
 **/obj/
+**/.dotnet/
+**/.nuget/
+**/published/
 
-.env
-.env.local
-.env.*.local
-.DS_Store
-.vscode/
-.idea/
-.vercel/
+# Generated IDE/MSBuild cache files
+*.lscache
+**/*.lscache
 
 # Logs
 *.log
@@ -47,5 +40,5 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Vercel
+# Deployment tooling
 .vercel/
