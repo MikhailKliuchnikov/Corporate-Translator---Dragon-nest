@@ -6,7 +6,7 @@ COPY ["Corporate Translator - Dragon nest.sln", "./"]
 COPY ["corporate_translator/global.json", "corporate_translator/"]
 COPY ["corporate_translator/CorporateTranslator.Api/CorporateTranslator.Api.csproj", "corporate_translator/CorporateTranslator.Api/"]
 
-RUN dotnet restore "Corporate Translator - Dragon nest.sln"
+RUN dotnet restore "corporate_translator/CorporateTranslator.Api/CorporateTranslator.Api.csproj"
 
 COPY . .
 RUN dotnet publish "corporate_translator/CorporateTranslator.Api/CorporateTranslator.Api.csproj" \
