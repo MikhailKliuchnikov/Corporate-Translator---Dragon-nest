@@ -33,7 +33,9 @@ namespace CorporateTranslator.Api.Controllers
             _usageEventRecorder.Current.Client = request.Client?.Trim().ToLowerInvariant();
             _usageEventRecorder.Current.InputLength = request.TextInput?.Length;
 
-            var response = await _translationService.TranslateText(request);
+            var response = await _translationService.TranslateText(
+                request,
+                HttpContext.RequestAborted);
             return Ok(response);
         }
     }

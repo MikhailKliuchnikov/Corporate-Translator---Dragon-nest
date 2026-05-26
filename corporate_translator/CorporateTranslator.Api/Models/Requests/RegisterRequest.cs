@@ -20,4 +20,7 @@ public class RegisterRequest
     [MaxLength(100, ErrorMessage = "display_name must be 100 characters or fewer.")]
     [JsonPropertyName("display_name")]
     public string DisplayName { get; set; } = string.Empty;
+
+    [JsonPropertyName("invite_code")]
+    public string? InviteCode { get; set; }
 }

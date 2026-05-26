@@ -5,5 +5,7 @@ namespace CorporateTranslator.Api.Services.Chat;
 
 public interface IChatService
 {
-    Task<ChatResponse> CreateChatReplyAsync(IEnumerable<ChatMessageDTO> messages);
+    Task<ChatResponse> CreateChatReplyAsync(
+        IEnumerable<ChatMessageDTO> messages,
+        CancellationToken cancellationToken = default);
 }

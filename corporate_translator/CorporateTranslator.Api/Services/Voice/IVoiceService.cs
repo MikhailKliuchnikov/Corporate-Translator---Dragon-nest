@@ -4,9 +4,13 @@ namespace CorporateTranslator.Api.Services.Voice;
 
 public interface IVoiceService
 {
-    Task<TranscriptionResponse> TranscribeVoiceAsync(IFormFile audioFile);
+    Task<TranscriptionResponse> TranscribeVoiceAsync(
+        IFormFile audioFile,
+        CancellationToken cancellationToken = default);
+
     Task<VoiceTranslationResponse> TranslateVoiceAsync(
         IFormFile audioFile,
         string prompt,
-        string customPrompt);
+        string customPrompt,
+        CancellationToken cancellationToken = default);
 }

@@ -13,8 +13,10 @@ public class ChatService : IChatService
         _openAiService = openAiService;
     }
 
-    public Task<ChatResponse> CreateChatReplyAsync(IEnumerable<ChatMessageDTO> messages)
+    public Task<ChatResponse> CreateChatReplyAsync(
+        IEnumerable<ChatMessageDTO> messages,
+        CancellationToken cancellationToken = default)
     {
-        return _openAiService.CreateChatResponseAsync(messages);
+        return _openAiService.CreateChatResponseAsync(messages, cancellationToken);
     }
 }

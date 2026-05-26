@@ -18,25 +18,32 @@ public class VoiceService : IVoiceService
         _translationService = translationService;
     }
 
-    public Task<TranscriptionResponse> TranscribeVoiceAsync(IFormFile audioFile)
+    public Task<TranscriptionResponse> TranscribeVoiceAsync(
+        IFormFile audioFile,
+        CancellationToken cancellationToken = default)
     {
-        return _openAiService.TranscribeAudioAsync(audioFile);
+        return _openAiService.TranscribeAudioAsync(audioFile, cancellationToken);
     }
 
     public async Task<VoiceTranslationResponse> TranslateVoiceAsync(
         IFormFile audioFile,
         string prompt,
-        string customPrompt)
+        string customPrompt,
+        CancellationToken cancellationToken = default)
     {
-        var transcription = await _openAiService.TranscribeAudioAsync(audioFile);
+        var transcription = await _openAiService.TranscribeAudioAsync(
+            audioFile,
+            cancellationToken);
 
-        var translation = await _translationService.TranslateText(new TranslationRequest
-        {
-            TextInput = transcription.Transcript,
-            Prompt = prompt,
-            CustomPrompt = customPrompt,
-            Client = "voice"
-        });
+        var translation = await _translationService.TranslateText(
+            new TranslationRequest
+            {
+                TextInput = transcription.Transcript,
+                Prompt = prompt,
+                CustomPrompt = customPrompt,
+                Client = "voice"
+            },
+            cancellationToken);
 
         return new VoiceTranslationResponse
         {

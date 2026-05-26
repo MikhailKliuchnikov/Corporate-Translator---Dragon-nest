@@ -5,7 +5,16 @@ namespace CorporateTranslator.Api.Services.OpenAI;
 
 public interface IOpenAiService
 {
-    Task<TranslationResponse> CreateTranslationResponseAsync(string systemPrompt, string userPrompt);
-    Task<ChatResponse> CreateChatResponseAsync(IEnumerable<ChatMessageDTO> messages);
-    Task<TranscriptionResponse> TranscribeAudioAsync(IFormFile audioFile);
+    Task<TranslationResponse> CreateTranslationResponseAsync(
+        string systemPrompt,
+        string userPrompt,
+        CancellationToken cancellationToken = default);
+
+    Task<ChatResponse> CreateChatResponseAsync(
+        IEnumerable<ChatMessageDTO> messages,
+        CancellationToken cancellationToken = default);
+
+    Task<TranscriptionResponse> TranscribeAudioAsync(
+        IFormFile audioFile,
+        CancellationToken cancellationToken = default);
 }

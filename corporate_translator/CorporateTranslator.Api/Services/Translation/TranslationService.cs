@@ -20,7 +20,9 @@ public class TranslationService : ITranslationService
         _promptResolver = promptResolver;
     }
 
-    public async Task<TranslationResponse> TranslateText(TranslationRequest request)
+    public async Task<TranslationResponse> TranslateText(
+        TranslationRequest request,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(request.TextInput))
         {
@@ -49,7 +51,8 @@ public class TranslationService : ITranslationService
 
         var response = await _openAiService.CreateTranslationResponseAsync(
             systemPrompt,
-            userPrompt);
+            userPrompt,
+            cancellationToken);
 
         response.GivenInput = request.TextInput.Trim();
         response.Prompt = request.Prompt;

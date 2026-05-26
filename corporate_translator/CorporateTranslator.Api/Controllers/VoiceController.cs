@@ -42,7 +42,8 @@ namespace CorporateTranslator.Api.Controllers
             var response = await _voiceService.TranslateVoiceAsync(
                 request.AudioFile,
                 request.Prompt ?? string.Empty,
-                request.CustomPrompt ?? string.Empty);
+                request.CustomPrompt ?? string.Empty,
+                HttpContext.RequestAborted);
 
             return Ok(response);
         }

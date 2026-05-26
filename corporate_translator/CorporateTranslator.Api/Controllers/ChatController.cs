@@ -32,7 +32,9 @@ namespace CorporateTranslator.Api.Controllers
                 .Where(message => message.Content is not null)
                 .Sum(message => message.Content.Length);
 
-            var response = await _chatService.CreateChatReplyAsync(request.Messages);
+            var response = await _chatService.CreateChatReplyAsync(
+                request.Messages,
+                HttpContext.RequestAborted);
             return Ok(response);
         }
     }

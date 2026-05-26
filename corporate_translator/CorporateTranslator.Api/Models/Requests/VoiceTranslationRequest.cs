@@ -22,6 +22,30 @@ public class VoiceTranslationRequest : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (AudioFile is not null)
+        {
+            if (AudioFile.Length > RequestValidation.MaxVoiceAudioBytes)
+            {
+                yield return new ValidationResult(
+                    $"audioFile must be {RequestValidation.MaxVoiceAudioBytes} bytes or fewer.",
+                    [nameof(AudioFile)]);
+            }
+
+            var contentTypeAllowed = RequestValidation.AllowedAudioContentTypes.Contains(
+                AudioFile.ContentType,
+                StringComparer.OrdinalIgnoreCase);
+            var extensionAllowed = RequestValidation.AllowedAudioExtensions.Contains(
+                Path.GetExtension(AudioFile.FileName),
+                StringComparer.OrdinalIgnoreCase);
+
+            if (!contentTypeAllowed && !extensionAllowed)
+            {
+                yield return new ValidationResult(
+                    "audioFile must be a supported audio file type.",
+                    [nameof(AudioFile)]);
+            }
+        }
+
         if ((Prompt ?? string.Empty).Trim().Equals(PromptResolver.CustomPromptKey, StringComparison.OrdinalIgnoreCase)
             && string.IsNullOrWhiteSpace(CustomPrompt))
         {

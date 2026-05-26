@@ -12,6 +12,7 @@ using CorporateTranslator.Api.Services.Voice;
 using CorporateTranslator.Api.Swagger;
 using CorporateTranslator.Api.Telemetry;
 using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -49,6 +50,16 @@ public partial class Program
             builder.Configuration.GetSection("RateLimiting"));
         builder.Services.Configure<AdminSeedOptions>(
             builder.Configuration.GetSection("AdminSeed"));
+        builder.Services.Configure<RegistrationOptions>(
+            builder.Configuration.GetSection("Registration"));
+        builder.Services.Configure<SwaggerOptions>(
+            builder.Configuration.GetSection("Swagger"));
+
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardLimit = 1;
+        });
 
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
         {
@@ -65,6 +76,9 @@ public partial class Program
                 options.Password.RequireLowercase = true;
                 options.Password.RequireUppercase = true;
                 options.Password.RequireNonAlphanumeric = false;
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -96,17 +110,29 @@ public partial class Program
 
             options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
                 CreateFixedWindowLimiter(
-                    IsAiEndpoint,
+                    IsTextOrChatEndpoint,
                     RateLimitPartitionKeys.UserOrIp,
                     rateLimits.AiRequestsPerMinute,
                     TimeSpan.FromMinutes(1),
                     "ai-minute"),
                 CreateFixedWindowLimiter(
-                    IsAiEndpoint,
+                    IsTextOrChatEndpoint,
                     RateLimitPartitionKeys.UserOrIp,
                     rateLimits.AiRequestsPerDay,
                     TimeSpan.FromDays(1),
                     "ai-day"),
+                CreateFixedWindowLimiter(
+                    IsVoiceEndpoint,
+                    RateLimitPartitionKeys.UserOrIp,
+                    rateLimits.VoiceRequestsPerMinute,
+                    TimeSpan.FromMinutes(1),
+                    "voice-minute"),
+                CreateFixedWindowLimiter(
+                    IsVoiceEndpoint,
+                    RateLimitPartitionKeys.UserOrIp,
+                    rateLimits.VoiceRequestsPerDay,
+                    TimeSpan.FromDays(1),
+                    "voice-day"),
                 CreateFixedWindowLimiter(
                     IsAuthEndpoint,
                     RateLimitPartitionKeys.Ip,
@@ -192,6 +218,8 @@ public partial class Program
             adminSeeder.SeedAsync().GetAwaiter().GetResult();
         }
 
+        app.UseForwardedHeaders();
+
         app.UseHttpsRedirection();
 
         app.UseRouting();
@@ -202,8 +230,15 @@ public partial class Program
         app.UseMiddleware<UsageTelemetryMiddleware>();
         app.UseMiddleware<ErrorHandlingMiddleware>();
 
-        app.UseSwagger(options => { });
-        app.UseSwaggerUI();
+        var swaggerOptions = app.Configuration
+            .GetSection("Swagger")
+            .Get<SwaggerOptions>() ?? new SwaggerOptions();
+
+        if (app.Environment.IsDevelopment() || swaggerOptions.Enabled)
+        {
+            app.UseSwagger(options => { });
+            app.UseSwaggerUI();
+        }
 
         app.UseRateLimiter();
         app.UseAuthorization();
@@ -239,11 +274,18 @@ public partial class Program
         });
     }
 
-    private static bool IsAiEndpoint(HttpContext context)
+    private static bool IsTextOrChatEndpoint(HttpContext context)
     {
         var path = NormalizePath(context);
 
-        return path is "translate" or "api/v1/translate" or "chat" or "voice" or "api/v1/voice";
+        return path is "translate" or "api/v1/translate" or "chat";
+    }
+
+    private static bool IsVoiceEndpoint(HttpContext context)
+    {
+        var path = NormalizePath(context);
+
+        return path is "voice" or "api/v1/voice";
     }
 
     private static bool IsAuthEndpoint(HttpContext context)
@@ -318,6 +360,7 @@ public partial class Program
             "DisplayName" => "display_name",
             "Email" => "email",
             "Password" => "password",
+            "InviteCode" => "invite_code",
             "Messages" => "messages",
             "Role" => "role",
             "Content" => "content",

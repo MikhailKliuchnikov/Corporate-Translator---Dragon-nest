@@ -14,6 +14,8 @@ public class OpenAiService : IOpenAiService
     private readonly OpenAIClient _client;
     private readonly string _model;
     private readonly string _audioModel;
+    private readonly TimeSpan _requestTimeout;
+    private readonly TimeSpan _audioRequestTimeout;
     private readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNameCaseInsensitive = true
@@ -29,12 +31,20 @@ public class OpenAiService : IOpenAiService
         _client = new OpenAIClient(options.Value.ApiKey);
         _model = ResolveModelName(options.Value.Model, OpenAiOptions.DefaultModel);
         _audioModel = ResolveModelName(options.Value.AudioModel, OpenAiOptions.DefaultAudioModel);
+        _requestTimeout = ResolveTimeout(
+            options.Value.RequestTimeoutSeconds,
+            OpenAiOptions.DefaultRequestTimeoutSeconds);
+        _audioRequestTimeout = ResolveTimeout(
+            options.Value.AudioRequestTimeoutSeconds,
+            OpenAiOptions.DefaultAudioRequestTimeoutSeconds);
     }
 
     public async Task<TranslationResponse> CreateTranslationResponseAsync(
         string systemPrompt,
-        string userPrompt)
+        string userPrompt,
+        CancellationToken cancellationToken = default)
     {
+        using var timeout = CreateTimeoutTokenSource(cancellationToken, _requestTimeout);
         var chatClient = _client.GetChatClient(_model);
 
         ChatCompletion completion = await chatClient.CompleteChatAsync(
@@ -45,7 +55,8 @@ public class OpenAiService : IOpenAiService
             new ChatCompletionOptions
             {
                 ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat()
-            });
+            },
+            timeout.Token);
 
         var jsonResponse = completion.Content[0].Text;
 
@@ -56,8 +67,11 @@ public class OpenAiService : IOpenAiService
         return result ?? throw new InvalidOperationException("OpenAI returned an invalid translation response.");
     }
 
-    public async Task<ChatResponse> CreateChatResponseAsync(IEnumerable<ChatMessageDTO> messages)
+    public async Task<ChatResponse> CreateChatResponseAsync(
+        IEnumerable<ChatMessageDTO> messages,
+        CancellationToken cancellationToken = default)
     {
+        using var timeout = CreateTimeoutTokenSource(cancellationToken, _requestTimeout);
         var chatMessages = new List<ChatMessage>
         {
             new SystemChatMessage("You are a concise assistant inside a Corporate Translator app.")
@@ -91,7 +105,10 @@ public class OpenAiService : IOpenAiService
         }
 
         var chatClient = _client.GetChatClient(_model);
-        ChatCompletion completion = await chatClient.CompleteChatAsync(chatMessages);
+        ChatCompletion completion = await chatClient.CompleteChatAsync(
+            chatMessages,
+            null,
+            timeout.Token);
 
         return new ChatResponse
         {
@@ -99,8 +116,12 @@ public class OpenAiService : IOpenAiService
         };
     }
 
-    public async Task<TranscriptionResponse> TranscribeAudioAsync(IFormFile audioFile)
+    public async Task<TranscriptionResponse> TranscribeAudioAsync(
+        IFormFile audioFile,
+        CancellationToken cancellationToken = default)
     {
+        using var timeout = CreateTimeoutTokenSource(cancellationToken, _audioRequestTimeout);
+
         if (audioFile.Length == 0)
         {
             throw new ArgumentException("Audio file is empty.", nameof(audioFile));
@@ -111,7 +132,9 @@ public class OpenAiService : IOpenAiService
 
         AudioTranscription transcription = await audioClient.TranscribeAudioAsync(
             audioStream,
-            audioFile.FileName);
+            audioFile.FileName,
+            null,
+            timeout.Token);
 
         TranscriptionResponse result = new TranscriptionResponse();
         result.Transcript = transcription.Text;
@@ -159,5 +182,21 @@ public class OpenAiService : IOpenAiService
         return string.IsNullOrWhiteSpace(configuredModel)
             ? defaultModel
             : configuredModel.Trim();
+    }
+
+    private static TimeSpan ResolveTimeout(int configuredSeconds, int defaultSeconds)
+    {
+        return TimeSpan.FromSeconds(configuredSeconds > 0
+            ? configuredSeconds
+            : defaultSeconds);
+    }
+
+    private static CancellationTokenSource CreateTimeoutTokenSource(
+        CancellationToken requestToken,
+        TimeSpan timeout)
+    {
+        var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(requestToken);
+        timeoutSource.CancelAfter(timeout);
+        return timeoutSource;
     }
 }

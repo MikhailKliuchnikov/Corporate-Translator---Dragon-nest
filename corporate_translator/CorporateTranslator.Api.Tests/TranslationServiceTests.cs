@@ -58,6 +58,22 @@ public class TranslationServiceTests
         Assert.Equal(string.Empty, userPrompt.RootElement.GetProperty("custom_prompt").GetString());
     }
 
+    [Fact]
+    public async Task TranslateText_PassesCancellationTokenToOpenAiService()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var openAi = new RecordingOpenAiService();
+        var service = new TranslationService(openAi, new PromptResolver());
+
+        await service.TranslateText(new TranslationRequest
+        {
+            TextInput = "Please action this.",
+            Prompt = "simplify"
+        }, cancellation.Token);
+
+        Assert.Equal(cancellation.Token, openAi.LastCancellationToken);
+    }
+
     private sealed class RecordingOpenAiService : IOpenAiService
     {
         public TranslationResponse TranslationResponse { get; init; } = new()
@@ -67,18 +83,28 @@ public class TranslationServiceTests
 
         public string LastUserPrompt { get; private set; } = string.Empty;
 
-        public Task<TranslationResponse> CreateTranslationResponseAsync(string systemPrompt, string userPrompt)
+        public CancellationToken LastCancellationToken { get; private set; }
+
+        public Task<TranslationResponse> CreateTranslationResponseAsync(
+            string systemPrompt,
+            string userPrompt,
+            CancellationToken cancellationToken = default)
         {
             LastUserPrompt = userPrompt;
+            LastCancellationToken = cancellationToken;
             return Task.FromResult(TranslationResponse);
         }
 
-        public Task<ChatResponse> CreateChatResponseAsync(IEnumerable<ChatMessageDTO> messages)
+        public Task<ChatResponse> CreateChatResponseAsync(
+            IEnumerable<ChatMessageDTO> messages,
+            CancellationToken cancellationToken = default)
         {
             throw new NotImplementedException();
         }
 
-        public Task<TranscriptionResponse> TranscribeAudioAsync(IFormFile audioFile)
+        public Task<TranscriptionResponse> TranscribeAudioAsync(
+            IFormFile audioFile,
+            CancellationToken cancellationToken = default)
         {
             throw new NotImplementedException();
         }
