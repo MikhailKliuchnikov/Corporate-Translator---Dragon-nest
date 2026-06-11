@@ -212,7 +212,8 @@ public partial class Program
                 var defaultOrigins = new[]
                 {
                     "http://localhost:5173",
-                    "https://frontend-corporate-translator.vercel.app"
+                    "https://frontend-corporate-translator.vercel.app",
+                    "https://corp-translator-web-4861.web.app"
                 };
 
                 var configuredOrigins = builder.Configuration
