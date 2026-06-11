@@ -254,6 +254,9 @@ public partial class Program
 
         using (var scope = app.Services.CreateScope())
         {
+            var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            dbContext.Database.Migrate();
+
             var adminSeeder = scope.ServiceProvider.GetRequiredService<IAdminSeeder>();
             adminSeeder.SeedAsync().GetAwaiter().GetResult();
         }
