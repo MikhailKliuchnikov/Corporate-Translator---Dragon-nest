@@ -1,4 +1,6 @@
 using System;
+using CorporateTranslator.Api.Data;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -6,6 +8,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace CorporateTranslator.Api.Data.Migrations;
 
+[DbContext(typeof(ApplicationDbContext))]
+[Migration("20260522130000_AddUsageEvents")]
 public partial class AddUsageEvents : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)

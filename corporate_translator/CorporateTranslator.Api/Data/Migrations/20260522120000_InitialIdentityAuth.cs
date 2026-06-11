@@ -1,4 +1,6 @@
 using System;
+using CorporateTranslator.Api.Data;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -6,6 +8,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace CorporateTranslator.Api.Data.Migrations;
 
+[DbContext(typeof(ApplicationDbContext))]
+[Migration("20260522120000_InitialIdentityAuth")]
 public partial class InitialIdentityAuth : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)

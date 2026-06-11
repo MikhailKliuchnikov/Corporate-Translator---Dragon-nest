@@ -11,13 +11,15 @@ using CorporateTranslator.Api.Services.Translation;
 using CorporateTranslator.Api.Services.Voice;
 using CorporateTranslator.Api.Swagger;
 using CorporateTranslator.Api.Telemetry;
-using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Text;
 using System.Text.Json;
 using System.Threading.RateLimiting;
 
@@ -86,15 +88,52 @@ public partial class Program
             .AddDefaultTokenProviders();
 
         builder.Services
-            .AddAuthentication(IdentityConstants.BearerScheme)
-            .AddBearerToken(IdentityConstants.BearerScheme);
-
-        builder.Services.Configure<BearerTokenOptions>(
-            IdentityConstants.BearerScheme,
-            options =>
+            .AddAuthentication(options =>
             {
-                options.BearerTokenExpiration = TimeSpan.FromHours(1);
-                options.RefreshTokenExpiration = TimeSpan.FromDays(14);
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                var jwtSection = builder.Configuration.GetSection("Jwt");
+                var secret = jwtSection["Secret"] ?? "SuperSecretKeyForCorporateTranslatorThatIsAtLeast256BitsLong!!";
+                var issuer = jwtSection["Issuer"] ?? "CorporateTranslator";
+                var audience = jwtSection["Audience"] ?? "CorporateTranslatorUsers";
+                var key = Encoding.UTF8.GetBytes(secret);
+
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = issuer,
+                    ValidAudience = audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ClockSkew = TimeSpan.Zero
+                };
+
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        // 1. Check cookies first
+                        if (context.Request.Cookies.TryGetValue("access_token", out var cookieToken))
+                        {
+                            context.Token = cookieToken;
+                        }
+                        // 2. Fall back to Authorization Header
+                        else
+                        {
+                            var authorization = context.Request.Headers.Authorization.ToString();
+                            if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                            {
+                                context.Token = authorization["Bearer ".Length..].Trim();
+                            }
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
             });
 
         builder.Services.AddAuthorization(options =>
@@ -190,7 +229,8 @@ public partial class Program
                 policy
                     .WithOrigins(allowedOrigins)
                     .AllowAnyHeader()
-                    .AllowAnyMethod();
+                    .AllowAnyMethod()
+                    .AllowCredentials();
             });
         });
 
@@ -202,7 +242,7 @@ public partial class Program
                 Name = "Authorization",
                 Type = SecuritySchemeType.Http,
                 Scheme = "bearer",
-                BearerFormat = "Identity bearer token",
+                BearerFormat = "JWT bearer token",
                 In = ParameterLocation.Header,
                 Description = "Enter the bearer token returned from /auth/login."
             });
