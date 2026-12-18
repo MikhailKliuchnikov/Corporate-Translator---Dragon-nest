@@ -49,3 +49,8 @@ pnpm-debug.log*
 
 # Vercel
 .vercel/
+# .NET build output and local caches
+bin/
+obj/
+published/
+*.lscache

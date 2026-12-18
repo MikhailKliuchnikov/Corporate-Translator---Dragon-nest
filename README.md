@@ -1,36 +1,56 @@
-# Corporate translator - backend
+# Corporate Translator: backend
 
-The backend of the application Corporate Translator. Build with ASP.NET 8.0, the backend's current function is to manage all the communication between OpenAI API and frontend. Made with object oriented principals in mind: Models, Services, Prompts and Controllers are separated from each other and are responsible for their own piece of work. Which makes the application scalable in the future as well as it creates cleaner information flow and makes the code cleaner and easier to read.
-Right now, in the MVP stage of development, the Backend is more about dynamically flowing data, rather than about databases, user management etc.
+The REST API behind Corporate Translator, a tool that turns everyday text into polished corporate
+language (and back), with voice input and a chat mode. Built with ASP.NET Core 8. The API is
+stateless: it validates requests, builds the prompts and talks to the OpenAI API, so the key never
+reaches the browser.
 
-Backend provides 3 POST methods:
+Frontend: [Frontend-Corporate-Translator](https://github.com/MikhailKliuchnikov/Frontend-Corporate-Translator)
 
-- /chat - chat with AI
-- /voice - recieves a FormData formated request
-- /translate - a regular translator
+## Endpoints
 
-And 2 GET methods:
+| Method | Path | What it does |
+|---|---|---|
+| POST | `/translate` | Translates text into the chosen language and tone |
+| POST | `/voice` | Takes an audio recording (`multipart/form-data`), transcribes and translates it |
+| POST | `/chat` | Multi-turn chat with the assistant |
+| GET | `/capabilities` | The languages, tones and features the app offers |
+| GET | `/health` | Liveness check |
 
-- /health - Test-request to show that backend is alive
-- /capabilities - Sends all the options Corporate Translator provides (languages, tones, features)
+## Structure
 
-While GET methods are mostly static, POST methods are where the dynamic data lives. The flow is:
-Controller recieves a request -> invokes it's specific service -> service manages data and invokes OpenAI service -> Controller sends a response back.
+Controllers, services, models and prompts are kept apart, each with one job:
 
-ErrorHandlingMiddleware is present to make sure the server does not crash whenever something goes wrong and instead sends a generic description of what did went wrong.
+```text
+Controller → its service (Translation, Voice, Chat) → OpenAiService → response
+```
 
-THe backend is deployed to DigitalOcean by the address: [Digital Ocean deployment: ASP.NET backend REST API](https://corporate-translator-backend-3a7cc.ondigitalocean.app/)
+- `Prompts/PromptTemplates.cs` holds every prompt in one place.
+- `Middleware/ErrorHandlingMiddleware.cs` turns unexpected errors into a generic error response
+  instead of a crash or a stack trace.
+- Services sit behind interfaces, so they can be swapped or faked in tests.
 
-The link to the frontend repository: https://github.com/MikhailKliuchnikov/Frontend-Corporate-Translator
-The repository contains a vercel-deployment of the page as well. ***README.md in the frontend-repository has the relevant information regarding the fronend. This README is specifically for backend part of the application.
-The Backend is not essentially connected specifically to the frontend anyhow, acting as a stateless and independant REST API
+## Run it locally
 
-In order to start the app: first decide which PORT you will be using.
-Whatever PORT number you will decide to use (or use standart, aldreay cors-configured port: "http://localhost:5173")
-in appsettings.json you would need to add that PORT to the "AllowedOrigins" as a string.
+Requires the .NET 8 SDK and an OpenAI API key.
 
-Afterwards, run in the folder:
-dotnet build
+```sh
+cd corporate_translator/CorporateTranslator.Api
+dotnet user-secrets set "OpenAI:ApiKey" "<your key>"
 dotnet run
+```
 
-Should be working now.
+The frontend's dev server (`http://localhost:5173`) is already allowed by CORS. To allow another
+origin, add it to `AllowedOrigins` in `appsettings.json`.
+
+With Docker, pass the key as an environment variable:
+
+```sh
+docker build -t corporate-translator-api .
+docker run -p 5025:5025 -e OpenAI__ApiKey=<your key> corporate-translator-api
+```
+
+## Status
+
+Built March–June 2026 and deployed to DigitalOcean App Platform. The deployment is shut down now;
+the code is kept as a portfolio piece.
