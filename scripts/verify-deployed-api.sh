@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${BASE_URL:-https://corporate-translator-api-78jch.ondigitalocean.app}"
+BASE_URL="${BASE_URL:-http://localhost:5025}"
 RUN_AI_CHECKS="${RUN_AI_CHECKS:-false}"
 RUN_VOICE_CHECK="${RUN_VOICE_CHECK:-false}"
 

@@ -2,25 +2,12 @@
 
 Use `verify-deployed-api.sh` to verify the deployed backend without a frontend.
 
-Target deployment:
-
-```text
-https://corporate-translator-api-78jch.ondigitalocean.app
-```
-
-## Apply Migrations First
-
-Run migrations before testing auth, admin, or telemetry. If DigitalOcean blocks your local machine, temporarily add your current IP to the database trusted sources.
-
-From the API project:
+Set `BASE_URL` to the deployment. It defaults to `http://localhost:5025`. The API applies database
+migrations itself at startup.
 
 ```bash
-cd corporate_translator/CorporateTranslator.Api
-export ConnectionStrings__DefaultConnection='Host=mishas-dbs-do-user-35635535-0.k.db.ondigitalocean.com;Port=25060;Database=defaultdb;Username=doadmin;Password=YOUR_DB_PASSWORD;SSL Mode=Require;Trust Server Certificate=true'
-dotnet ef database update
+export BASE_URL='https://your-deployment.example.com'
 ```
-
-After migrations, remove your IP from trusted sources unless you still need direct DB access.
 
 ## Run Cheap Checks
 
@@ -60,7 +47,7 @@ export VOICE_FILE='/path/to/short-audio.m4a'
 After the admin seed account exists:
 
 ```bash
-export ADMIN_EMAIL='translator_admin@admin.com'
+export ADMIN_EMAIL='YOUR_ADMIN_EMAIL'
 export ADMIN_PASSWORD='YOUR_ADMIN_PASSWORD'
 ./scripts/verify-deployed-api.sh
 ```
