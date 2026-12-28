@@ -5,7 +5,7 @@ language (and back), with voice input and a chat mode. Built with ASP.NET Core 8
 stateless: it validates requests, builds the prompts and talks to the OpenAI API, so the key never
 reaches the browser.
 
-Frontend: [Frontend-Corporate-Translator](https://github.com/MikhailKliuchnikov/Frontend-Corporate-Translator)
+Frontend: [corporate-translator-frontend](https://github.com/MikhailKliuchnikov/corporate-translator-frontend)
 
 ## Endpoints
 
