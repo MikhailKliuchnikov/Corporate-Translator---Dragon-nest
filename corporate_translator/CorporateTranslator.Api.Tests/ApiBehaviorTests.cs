@@ -23,6 +23,8 @@ namespace CorporateTranslator.Api.Tests;
 
 public class ApiBehaviorTests : IClassFixture<WebApplicationFactory<Program>>
 {
+    private const string TestJwtSecret = "test-only-signing-secret-not-used-anywhere-else";
+
     private readonly WebApplicationFactory<Program> _factory;
 
     public ApiBehaviorTests(WebApplicationFactory<Program> factory)
@@ -981,6 +983,46 @@ public class ApiBehaviorTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.True(await userManager.IsInRoleAsync(user, "Admin"));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("too-short")]
+    public void Startup_FailsWithoutStrongJwtSecret(string secret)
+    {
+        var configuration = HighRateLimitConfiguration();
+        configuration["Jwt:Secret"] = secret;
+        using var factory = CreateFactory(
+            $"jwt-secret-{Guid.NewGuid()}", configuration, new StubOpenAiService());
+
+        var exception = Record.Exception(() => factory.CreateClient());
+
+        Assert.NotNull(exception);
+        Assert.Contains("Jwt:Secret", exception.ToString());
+    }
+
+    [Fact]
+    public async Task Auth_GoogleLoginWithoutClientId_IsRejected()
+    {
+        var response = await _factory.CreateClient().PostAsJsonAsync(
+            "/auth/google", new { id_token = "any-token" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("not configured", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Auth_GoogleLoginWithInvalidToken_ReturnsUnauthorized()
+    {
+        var configuration = HighRateLimitConfiguration();
+        configuration["Google:ClientId"] = "test-client-id";
+        using var factory = CreateFactory(
+            $"google-invalid-{Guid.NewGuid()}", configuration, new StubOpenAiService());
+
+        var response = await factory.CreateClient().PostAsJsonAsync(
+            "/auth/google", new { id_token = "not-a-google-token" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
     private sealed class StubOpenAiService : IOpenAiService
     {
         public Task<TranslationResponse> CreateTranslationResponseAsync(
@@ -1161,6 +1203,8 @@ public class ApiBehaviorTests : IClassFixture<WebApplicationFactory<Program>>
 
             builder.ConfigureAppConfiguration((context, configuration) =>
             {
+                configuration.AddInMemoryCollection(
+                    new Dictionary<string, string?> { ["Jwt:Secret"] = TestJwtSecret });
                 configuration.AddInMemoryCollection(rateLimits);
             });
 
@@ -1182,6 +1226,7 @@ public class ApiBehaviorTests : IClassFixture<WebApplicationFactory<Program>>
     {
         return new Dictionary<string, string?>
         {
+            ["Jwt:Secret"] = TestJwtSecret,
             ["RateLimiting:AiRequestsPerMinute"] = "10000",
             ["RateLimiting:AiRequestsPerDay"] = "10000",
             ["RateLimiting:VoiceRequestsPerMinute"] = "10000",

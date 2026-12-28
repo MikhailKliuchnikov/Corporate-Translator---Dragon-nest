@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -56,6 +57,13 @@ public partial class Program
             builder.Configuration.GetSection("Registration"));
         builder.Services.Configure<SwaggerOptions>(
             builder.Configuration.GetSection("Swagger"));
+        builder.Services
+            .AddOptions<JwtOptions>()
+            .Bind(builder.Configuration.GetSection("Jwt"))
+            .Validate(
+                options => options.HasStrongSecret,
+                $"Jwt:Secret must be set to at least {JwtOptions.MinimumSecretBytes} bytes.")
+            .ValidateOnStart();
 
         builder.Services.Configure<ForwardedHeadersOptions>(options =>
         {
@@ -93,13 +101,13 @@ public partial class Program
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             })
-            .AddJwtBearer(options =>
+            .AddJwtBearer();
+
+        builder.Services
+            .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<JwtOptions>>((options, jwtOptions) =>
             {
-                var jwtSection = builder.Configuration.GetSection("Jwt");
-                var secret = jwtSection["Secret"] ?? "SuperSecretKeyForCorporateTranslatorThatIsAtLeast256BitsLong!!";
-                var issuer = jwtSection["Issuer"] ?? "CorporateTranslator";
-                var audience = jwtSection["Audience"] ?? "CorporateTranslatorUsers";
-                var key = Encoding.UTF8.GetBytes(secret);
+                var jwt = jwtOptions.Value;
 
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
@@ -107,9 +115,9 @@ public partial class Program
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = issuer,
-                    ValidAudience = audience,
-                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidIssuer = jwt.Issuer,
+                    ValidAudience = jwt.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Secret)),
                     ClockSkew = TimeSpan.Zero
                 };
 
@@ -255,7 +263,12 @@ public partial class Program
         using (var scope = app.Services.CreateScope())
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            dbContext.Database.Migrate();
+
+            // The tests use an in-memory database, which has no migrations.
+            if (dbContext.Database.IsRelational())
+            {
+                dbContext.Database.Migrate();
+            }
 
             var adminSeeder = scope.ServiceProvider.GetRequiredService<IAdminSeeder>();
             adminSeeder.SeedAsync().GetAwaiter().GetResult();

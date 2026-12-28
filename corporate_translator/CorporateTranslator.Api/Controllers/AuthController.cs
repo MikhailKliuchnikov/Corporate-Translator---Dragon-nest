@@ -27,20 +27,26 @@ public class AuthController : ControllerBase
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly RegistrationOptions _registrationOptions;
+    private readonly JwtOptions _jwtOptions;
     private readonly IConfiguration _configuration;
+    private readonly ILogger<AuthController> _logger;
     private readonly IWebHostEnvironment _webHostEnvironment;
 
     public AuthController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         IOptions<RegistrationOptions> registrationOptions,
+        IOptions<JwtOptions> jwtOptions,
         IConfiguration configuration,
+        ILogger<AuthController> logger,
         IWebHostEnvironment webHostEnvironment)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _registrationOptions = registrationOptions.Value;
+        _jwtOptions = jwtOptions.Value;
         _configuration = configuration;
+        _logger = logger;
         _webHostEnvironment = webHostEnvironment;
     }
 
@@ -165,26 +171,22 @@ public class AuthController : ControllerBase
             return BadRequest(new { error = "Google ID token is required." });
         }
 
+        var googleClientId = _configuration["Google:ClientId"];
+
+        if (string.IsNullOrWhiteSpace(googleClientId))
+        {
+            return BadRequest(new { error = "Google sign-in is not configured." });
+        }
+
         try
         {
-            GoogleJsonWebSignature.Payload payload;
-            try
-            {
-                var googleSettings = new GoogleJsonWebSignature.ValidationSettings();
-                var googleClientId = _configuration["Google:ClientId"];
-                if (!string.IsNullOrWhiteSpace(googleClientId))
-                {
-                    googleSettings.Audience = new[] { googleClientId };
-                }
-                
-                payload = await GoogleJsonWebSignature.ValidateAsync(request.IdToken, googleSettings);
-            }
-            catch (InvalidJwtException)
-            {
-                payload = await GoogleJsonWebSignature.ValidateAsync(request.IdToken);
-            }
+            // Only accept tokens issued to this app. A valid Google token that was issued to
+            // another app must never log anyone in here.
+            var payload = await GoogleJsonWebSignature.ValidateAsync(
+                request.IdToken,
+                new GoogleJsonWebSignature.ValidationSettings { Audience = [googleClientId] });
 
-            if (payload == null || string.IsNullOrWhiteSpace(payload.Email))
+            if (string.IsNullOrWhiteSpace(payload.Email) || !payload.EmailVerified)
             {
                 return BadRequest(new { error = "Invalid Google ID token payload." });
             }
@@ -239,9 +241,14 @@ public class AuthController : ControllerBase
                 expiresIn = 3600
             });
         }
+        catch (InvalidJwtException)
+        {
+            return Unauthorized(new { error = "Invalid Google ID token." });
+        }
         catch (Exception ex)
         {
-            return BadRequest(new { error = $"Google Sign-in failed: {ex.Message}" });
+            _logger.LogError(ex, "Google sign-in failed.");
+            return BadRequest(new { error = "Google sign-in failed." });
         }
     }
 
@@ -270,14 +277,8 @@ public class AuthController : ControllerBase
     {
         var roles = await _userManager.GetRolesAsync(user);
         
-        var jwtSection = _configuration.GetSection("Jwt");
-        var secret = jwtSection["Secret"] ?? "SuperSecretKeyForCorporateTranslatorThatIsAtLeast256BitsLong!!";
-        var issuer = jwtSection["Issuer"] ?? "CorporateTranslator";
-        var audience = jwtSection["Audience"] ?? "CorporateTranslatorUsers";
-        var expiryMinutes = double.Parse(jwtSection["ExpiryMinutes"] ?? "60");
-
         var tokenHandler = new JwtSecurityTokenHandler();
-        var key = Encoding.UTF8.GetBytes(secret);
+        var key = Encoding.UTF8.GetBytes(_jwtOptions.Secret);
 
         var claims = new List<Claim>
         {
@@ -294,9 +295,9 @@ public class AuthController : ControllerBase
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.UtcNow.AddMinutes(expiryMinutes),
-            Issuer = issuer,
-            Audience = audience,
+            Expires = DateTime.UtcNow.AddMinutes(_jwtOptions.ExpiryMinutes),
+            Issuer = _jwtOptions.Issuer,
+            Audience = _jwtOptions.Audience,
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
         };
 
