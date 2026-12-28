@@ -1,0 +1,59 @@
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/
+
+# Dependency directories
+node_modules/
+corporate_translator/node_modules/
+corporate_translator/Backend/node_modules/
+corporate_translator/Frontend/node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+corporate_translator/dist/
+corporate_translator/dist-ssr/
+
+
+# Environment files
+.env
+.env.local
+.env.*.local
+corporate_translator/.env
+corporate_translator/.env.local
+corporate_translator/.env.*.local
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+
+**/bin/
+**/obj/
+
+.env
+.env.local
+.env.*.local
+.DS_Store
+.vscode/
+.idea/
+.vercel/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Vercel
+.vercel/
+# .NET build output and local caches
+bin/
+obj/
+published/
+*.lscache
+
+# Local settings with real keys and passwords: never commit
+appsettings.Local.json
