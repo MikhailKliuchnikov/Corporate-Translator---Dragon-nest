@@ -4,7 +4,9 @@ The REST API behind Corporate Translator, a tool that rewrites text between corp
 plain language, with translation, voice input and chat. Built with ASP.NET Core 8, PostgreSQL and
 the OpenAI API. The OpenAI key stays on the server and never reaches a client.
 
-This is version 2. It serves three clients: a web app, a Chrome extension and a desktop app.
+This is version 2. It serves three
+[clients](https://github.com/MikhailKliuchnikov/corporate-translator-clients): a web app, a Chrome
+extension and a desktop app.
 Version 1 was a stateless API without accounts, used by
 [corporate-translator-frontend](https://github.com/MikhailKliuchnikov/corporate-translator-frontend).
 That frontend does not work with version 2: the request format changed and the AI endpoints now
